@@ -5,7 +5,7 @@ from transformers import AutoProcessor
 import sys
 import getopt
 from torch.utils.data import DataLoader
-import torch.nn as nn
+import torch.nn.functional as F
 import torch
 
 
@@ -38,8 +38,51 @@ if __name__ == "__main__":
 
     # Get label names
     names = ds["train"].features["objects"]["category"].feature.names
-    label_names = [name.split('.')[-1] for name in names]
-    texts = [f"a photo of a {category}" for category in label_names]
+
+    # Create queries and map them to dataset categories
+    name_query_map = {
+        "animal": ["a photo of an animal"],
+        "human.pedestrian.adult": ["a photo of a person", "a photo of a pedestrian", "a photo of an adult"],
+        "human.pedestrian.child": ["a photo of a person", "a photo of a pedestrian", "a photo of a child"],
+        "human.pedestrian.construction_worker": ["a photo of a person", "a photo of a pedestrian", "a photo of a construction worker"],
+        "human.pedestrian.personal_mobility": ["a photo of a person", "a photo of a pedestrian", "a photo of a person on a skateboard, scooter or segway"],
+        "human.pedestrian.police_officer": ["a photo of a person", "a photo of a pedestrian", "a photo of a police officer"],
+        "human.pedestrian.stroller": ["a photo of a stroller"],
+        "human.pedestrian.wheelchair": ["a photo of a wheelchair"],
+        "movable_object.barrier": ["a photo of a movable barrier"],
+        "movable_object.debris": ["a photo of road debris or trash"],
+        "movable_object.pushable_pullable": ["a photo of something pushable or pullable"],
+        "movable_object.trafficcone": ["a photo of a moveable traffic cone"],
+        "static_object.bicycle_rack": ["a photo of a bicycle rack"],
+        "vehicle.bicycle": ["a photo of a vehicle", "a photo of a bicycle"],
+        "vehicle.bus.bendy": ["a photo of a vehicle", "a photo of a bus", "a photo of a articulated bendy bus"],
+        "vehicle.bus.rigid": ["a photo of a vehicle", "a photo of a bus", "a photo of a rigid single-unit bus"],
+        "vehicle.car": ["a photo of a vehicle", "a photo of a car"],
+        "vehicle.construction": ["a photo of a vehicle", "a photo of a construction vehicle"],
+        "vehicle.emergency.ambulance": ["a photo of a vehicle", "a photo of an emergency vehicle", "a photo of an ambulance"],
+        "vehicle.emergency.police": ["a photo of a vehicle", "a photo of an emergency vehicle", "a photo of a police vehicle"],
+        "vehicle.motorcycle": ["a photo of a vehicle", "a photo of a motorcycle"],
+        "vehicle.trailer": ["a photo of a vehicle", "a photo of a trailer"],
+        "vehicle.truck": ["a photo of a vehicle", "a photo of a truck"],
+    }
+
+    # Get the set of query
+    query_set = set()
+    for query_list in name_query_map.values():
+        for query in query_list:
+            query_set.add(query)
+
+    queries = tuple(query_set)
+    num_queries = len(queries)
+
+    # Get a mapping between names and multi-hot vectors
+    name_label_map = {}
+    for k, v in name_query_map.items():
+        label_multi_hot = torch.zeros((num_queries,))
+        for name_query in v:
+            query_idx = queries.index(name_query)
+            label_multi_hot += F.one_hot(torch.tensor(query_idx), num_queries).to(dtype=torch.float32)
+        name_label_map[k] = label_multi_hot
 
 
     def transform(batch):
@@ -71,19 +114,21 @@ if __name__ == "__main__":
                 - "num_objects" (`int`):
                     Number of annotated objects.
         """
-
         batch_size = len(batch["image"])
 
+        labels_list = []
         bbox_list = []
-        category_list = []
         num_objects_list = []
 
         # Process ground-truth
         for j, objs in enumerate(batch["objects"]):
-            # Get bounding-boxes and categories as tensors
-            category = torch.tensor(objs["category"], dtype=torch.long)
-            bbox = torch.tensor(objs["bbox"], dtype=torch.float32)
+            num_objects = len(objs["category"])
 
+            # Get multi-hot label vectors
+            labels_multi_hot = torch.stack([name_label_map[names[name_idx]] for name_idx in objs["category"]])
+
+            # Get bounding-boxes and normalize
+            bbox = torch.tensor(objs["bbox"], dtype=torch.float32)
             x_dir_idc = torch.tensor((0, 2))
             y_dir_idc = torch.tensor((1, 3))
 
@@ -91,14 +136,13 @@ if __name__ == "__main__":
             bbox[:, x_dir_idc] = bbox[:, x_dir_idc] / batch["width"][j]
             bbox[:, y_dir_idc] = bbox[:, y_dir_idc] / batch["height"][j]
 
-            category_list.append(category)
+            labels_list.append(labels_multi_hot)
             bbox_list.append(bbox)
-
-            num_objects_list.append(len(objs["category"]))
+            num_objects_list.append(num_objects)
 
         # Process input and add ground-truth
-        processed_batch = processor(text=texts, images=batch["image"], return_tensors="pt")
-        processed_batch.update(bbox=bbox_list, category=category_list, num_objects=num_objects_list)
+        processed_batch = processor(text=list(queries), images=batch["image"], return_tensors="pt")
+        processed_batch.update(bbox=bbox_list, labels=labels_list, num_objects=num_objects_list)
 
         # Expand dimension of input_ids and attention_masks for DataLoader to be able to load them
         processed_batch["input_ids"] = torch.broadcast_to(processed_batch["input_ids"], size=(batch_size, -1, -1))
@@ -107,48 +151,22 @@ if __name__ == "__main__":
 
 
     def collate_fn(batch):
-        max_num_objects = max([item["num_objects"] for item in batch])
-
         pixel_values = torch.stack([item["pixel_values"] for item in batch])
-
-        # Pad category and bounding-box to the maximum number of objects in the batch
-        category = torch.stack(
-            [
-                nn.functional.pad(
-                    item["category"],
-                    pad=(0, max_num_objects - item["num_objects"]),
-                    value=-1
-                )
-                for item in batch
-            ]
-        )
-
-        bbox = torch.stack(
-            [
-                nn.functional.pad(
-                    item["bbox"],
-                    pad=(0, 0, 0, max_num_objects - item["num_objects"]),
-                    value=-1.0
-                )
-                for item in batch
-            ]
-        )
+        labels = [item["labels"] for item in batch]
+        bbox = [item["bbox"] for item in batch]
 
         return {
             "input_ids": batch[0]["input_ids"],
             "attention_mask": batch[0]["attention_mask"],
             "pixel_values": pixel_values,
-            "gt_query_idx": category,
-            "gt_bbox": bbox
+            "target_labels": labels,
+            "target_bbox": bbox
         }
 
 
     val_ds = ds["validation"].with_transform(transform)
 
-    # Print the keys in a slice of the dataset
-    print(f"Keys in a slice: {list(val_ds[0:5].keys())}")
-
-    dataloader = DataLoader(val_ds, batch_size=4, collate_fn=collate_fn)
+    dataloader = DataLoader(val_ds, batch_size=4, shuffle=True, collate_fn=collate_fn)
 
     for i, item in enumerate(dataloader):
         # Print keys in a batch
