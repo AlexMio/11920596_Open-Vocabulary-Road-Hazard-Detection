@@ -1,14 +1,18 @@
-from ovrhdet.utils.nuimages_dataset import get_train_val_test_dataset
-from ovrhdet.utils.box_utils import bbox_center2corner
-
-from torch.utils.data import DataLoader
-import cv2
-import torch
-import numpy as np
-from transformers.utils.constants import OPENAI_CLIP_MEAN, OPENAI_CLIP_STD
-from PIL import Image
-import getopt
 import sys
+import getopt
+
+import torch
+from torch.utils.data import DataLoader
+
+from transformers.utils.constants import OPENAI_CLIP_MEAN, OPENAI_CLIP_STD
+
+import cv2
+import numpy as np
+
+from PIL import Image
+
+from ovrhdet.utils.nuimages_dataset import get_train_val_dataset, get_test_dataset
+from ovrhdet.utils.box_utils import bbox_center2corner
 
 
 def get_preprocessed_image(pixel_values):
@@ -69,10 +73,20 @@ if __name__ == '__main__':
     if ds_path is None:
         raise Exception('The path to the NuImages dataset must be provided')
 
-    datasets = get_train_val_test_dataset(
-        pretrained_model_name,
-        hf_access_token,
-        ds_path
+    datasets = list(
+        get_train_val_dataset(
+            pretrained_model_name,
+            hf_access_token,
+            ds_path
+        )
+    )
+
+    datasets.append(
+        get_test_dataset(
+            pretrained_model_name,
+            hf_access_token,
+            ds_path
+        )
     )
 
     dataloaders = [(ds.phase, DataLoader(ds, shuffle=True, collate_fn=ds.collate_fn)) for ds in datasets]
@@ -82,7 +96,7 @@ if __name__ == '__main__':
 
         image = get_preprocessed_image(inp['pixel_values'])
 
-        image = cv2.resize(image, dsize=None, fx=1600/960, fy=1600/960)
+        image = cv2.resize(image, dsize=None, fx=1600 / 960, fy=1600 / 960)
         image = image[:900, ...]
 
         image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)

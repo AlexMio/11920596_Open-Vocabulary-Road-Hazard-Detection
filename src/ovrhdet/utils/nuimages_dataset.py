@@ -1,20 +1,34 @@
-from transformers import AutoProcessor
 import os
-from torch.utils.data import Dataset
-import torch.nn.functional as F
+from typing import Tuple
+
+from transformers import AutoProcessor
+
 import torch
+import torch.nn.functional as F
+from torch.utils.data import Dataset
 
-from nuimages import NuImages
-from sklearn.model_selection import GroupShuffleSplit
 import numpy as np
-
-from ovrhdet.utils.box_utils import bbox_corner2center
 from PIL import Image
 
+from sklearn.model_selection import GroupShuffleSplit
 
-def get_train_val_test_dataset(model_checkpoint, hf_access_token, dataroot):
+from nuimages import NuImages
+
+from ovrhdet.utils.box_utils import bbox_corner2center
+
+
+def get_train_val_dataset(model_checkpoint, hf_access_token, dataroot):
+    """
+    Gets the training/validation datasets.
+    :param model_checkpoint: Model checkpoint that determines the input processing method.
+    :type model_checkpoint: `str`
+    :param hf_access_token: The hugging-face access token.
+    :param dataroot: The root path of the NuImages dataset.
+    :type dataroot: `str`
+    :return: Training and validation dataset.
+    :rtype: `Tuple[NuImagesForOWLv2Wrapper, NuImagesForOWLv2Wrapper]`
+    """
     train_val_nuim = NuImages('v1.0-train', dataroot, verbose=False, lazy=True)
-    test_nuim = NuImages('v1.0-val', dataroot, verbose=False, lazy=True)
 
     sample_tokens = []
     sample_log_tokens = []
@@ -31,11 +45,46 @@ def get_train_val_test_dataset(model_checkpoint, hf_access_token, dataroot):
     train_sample_tokens = sample_tokens[train_idc].tolist()
     val_sample_tokens = sample_tokens[val_idc].tolist()
 
-    train_ds = NuImagesForOWLv2Wrapper(train_val_nuim, model_checkpoint, hf_access_token, train_sample_tokens, phase='train')
-    val_ds = NuImagesForOWLv2Wrapper(train_val_nuim, model_checkpoint, hf_access_token, val_sample_tokens, phase='val')
-    test_ds = NuImagesForOWLv2Wrapper(test_nuim, model_checkpoint, hf_access_token, phase='test')
+    train_ds = NuImagesForOWLv2Wrapper(
+        train_val_nuim,
+        model_checkpoint,
+        hf_access_token,
+        train_sample_tokens,
+        phase='train'
+    )
+    val_ds = NuImagesForOWLv2Wrapper(
+        train_val_nuim,
+        model_checkpoint,
+        hf_access_token,
+        val_sample_tokens,
+        phase='val'
+    )
 
-    return train_ds, val_ds, test_ds
+    return train_ds, val_ds
+
+
+def get_test_dataset(model_checkpoint, hf_access_token, dataroot):
+    """
+    Gets the test dataset.
+
+    :param model_checkpoint: Model checkpoint that determines the input processing method.
+    :type model_checkpoint: `str`
+    :param hf_access_token: The hugging-face access token.
+    :param dataroot: The root path of the NuImages dataset.
+    :type dataroot: `str`
+    :return: Test dataset.
+    :rtype: `NuImagesForOWLv2Wrapper`
+    """
+    test_nuim = NuImages('v1.0-val', dataroot, verbose=False, lazy=True)
+
+    test_ds = NuImagesForOWLv2Wrapper(
+        test_nuim,
+        model_checkpoint,
+        hf_access_token,
+        phase='test'
+    )
+
+    return test_ds
 
 
 class NuImagesForOWLv2Wrapper(Dataset):
