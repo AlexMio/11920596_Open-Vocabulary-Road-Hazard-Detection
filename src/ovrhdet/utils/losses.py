@@ -2,6 +2,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch
 from scipy.optimize import linear_sum_assignment
+from ovrhdet.utils.box_utils import bbox_center2corner
 from typing import Tuple, List, Optional, Union
 
 
@@ -74,22 +75,6 @@ def focal_sigmoid_cross_entropy(
     loss *= alpha * multi_hot_targets + (1 - alpha) * (1 - multi_hot_targets)
 
     return loss
-
-
-def bbox_center2corner(center_bbox: torch.Tensor) -> torch.Tensor:
-    """
-    Transforms bounding-boxes from center coordinates and patch size to corner coordinates
-
-    :param center_bbox: Bounding-boxes in [cx, cy, w, h] as a tensor of shape (..., 4).
-    :type center_bbox: `torch.Tensor`
-
-    :return: Bounding-boxes in [x1, y1, x2, y2] as a tensor of shape (..., 4).
-    :rtype: `torch.Tensor`
-    """
-    corner_1 = center_bbox[..., :2] - (center_bbox[..., 2:] / 2)
-    corner_2 = center_bbox[..., :2] + (center_bbox[..., 2:] / 2)
-    corner_bbox = torch.concatenate((corner_1, corner_2), dim=-1)
-    return corner_bbox
 
 
 def iou(bbox_a: torch.Tensor, bbox_b: torch.Tensor, do_outer=False, eps=1e-7) -> Tuple[torch.Tensor, torch.Tensor]:
