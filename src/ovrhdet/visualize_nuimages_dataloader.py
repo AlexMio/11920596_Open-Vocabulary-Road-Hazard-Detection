@@ -30,7 +30,7 @@ if __name__ == '__main__':
     ds_path = None
     show_labels = False
 
-    shortopts = "m:t:p:l:"
+    shortopts = "m:t:p:l"
     longopts = ["model=", "hf_token=", "ds_path=", "show_labels"]
 
     try:
