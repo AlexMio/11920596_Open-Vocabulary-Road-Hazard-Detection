@@ -1,8 +1,6 @@
 import os
 from typing import Tuple
 
-from transformers import AutoProcessor
-
 import torch
 import torch.nn.functional as F
 from torch.utils.data import Dataset
@@ -15,14 +13,11 @@ from sklearn.model_selection import GroupShuffleSplit
 from nuimages import NuImages
 
 from ovrhdet.utils.box_utils import bbox_corner2center
+from ovrhdet.models.config.loaders import load_local_owlv2_processor
 
-
-def get_train_val_dataset(model_checkpoint, hf_access_token, dataroot):
+def get_train_val_dataset(dataroot):
     """
     Gets the training/validation datasets.
-    :param model_checkpoint: Model checkpoint that determines the input processing method.
-    :type model_checkpoint: `str`
-    :param hf_access_token: The hugging-face access token.
     :param dataroot: The root path of the NuImages dataset.
     :type dataroot: `str`
     :return: Training and validation dataset.
@@ -47,15 +42,11 @@ def get_train_val_dataset(model_checkpoint, hf_access_token, dataroot):
 
     train_ds = NuImagesForOWLv2Wrapper(
         train_val_nuim,
-        model_checkpoint,
-        hf_access_token,
         train_sample_tokens,
         phase='train'
     )
     val_ds = NuImagesForOWLv2Wrapper(
         train_val_nuim,
-        model_checkpoint,
-        hf_access_token,
         val_sample_tokens,
         phase='val'
     )
@@ -63,13 +54,10 @@ def get_train_val_dataset(model_checkpoint, hf_access_token, dataroot):
     return train_ds, val_ds
 
 
-def get_test_dataset(model_checkpoint, hf_access_token, dataroot):
+def get_test_dataset(dataroot):
     """
     Gets the test dataset.
 
-    :param model_checkpoint: Model checkpoint that determines the input processing method.
-    :type model_checkpoint: `str`
-    :param hf_access_token: The hugging-face access token.
     :param dataroot: The root path of the NuImages dataset.
     :type dataroot: `str`
     :return: Test dataset.
@@ -79,8 +67,6 @@ def get_test_dataset(model_checkpoint, hf_access_token, dataroot):
 
     test_ds = NuImagesForOWLv2Wrapper(
         test_nuim,
-        model_checkpoint,
-        hf_access_token,
         phase='test'
     )
 
@@ -186,7 +172,7 @@ class NuImagesForOWLv2Wrapper(Dataset):
         ],
     }
 
-    def __init__(self, nuim, model_checkpoint, hf_access_token, sample_tokens=None, phase=None):
+    def __init__(self, nuim, sample_tokens=None, phase=None):
         super().__init__()
         self.phase = phase
         self.nuim = nuim
@@ -196,7 +182,7 @@ class NuImagesForOWLv2Wrapper(Dataset):
 
         self.sample_tokens = sample_tokens
 
-        self.processor = AutoProcessor.from_pretrained(model_checkpoint, token=hf_access_token)
+        self.processor = load_local_owlv2_processor()
 
         # Get label names
         self.names = list(self.name_query_map.keys())

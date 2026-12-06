@@ -28,14 +28,11 @@ def get_preprocessed_image(pixel_values):
 
 
 if __name__ == '__main__':
-    pretrained_model_name = "google/owlv2-base-patch16"
-
-    hf_access_token = False
     ds_path = None
     show_labels = False
 
-    shortopts = "m:t:p:l"
-    longopts = ["model=", "hf_token=", "ds_path=", "show_labels"]
+    shortopts = "p:l"
+    longopts = ["ds_path=", "show_labels"]
 
     try:
         opts, args = getopt.getopt(sys.argv[1:], shortopts, longopts)
@@ -44,24 +41,7 @@ if __name__ == '__main__':
         sys.exit(1)
 
     for opt, arg in opts:
-        if opt in ("-m", "--model"):
-            # Passes which of these models to use:
-            # - google/owlv2-base-patch16
-            # - google/owlv2-base-patch16-ensemble
-            # - google/owlv2-base-patch16-finetuned
-            # - google/owlv2-large-patch14
-            # - google/owlv2-large-patch14-ensemble
-            # - google/owlv2-large-patch14-finetuned
-            # If model parameters need to be downloaded for the first time, run this script as admin
-
-            assert arg.startswith("google/owlv2"), "The model needs to be a variant of OWLv2"
-            pretrained_model_name = arg
-
-        elif opt in ("-t", "--hf_token"):
-            # Passes the HuggingFace access token. This enables faster download speeds of model parameters.
-            hf_access_token = arg
-
-        elif opt in ("-p", "--ds_path"):
+        if opt in ("-p", "--ds_path"):
             ds_path = arg
 
         elif opt in ("-l", "--show_labels"):
@@ -75,16 +55,12 @@ if __name__ == '__main__':
 
     datasets = list(
         get_train_val_dataset(
-            pretrained_model_name,
-            hf_access_token,
             ds_path
         )
     )
 
     datasets.append(
         get_test_dataset(
-            pretrained_model_name,
-            hf_access_token,
             ds_path
         )
     )
