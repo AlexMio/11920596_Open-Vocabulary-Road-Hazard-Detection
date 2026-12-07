@@ -220,6 +220,7 @@ class HungarianLoss(nn.Module):
     implementation of OWL-ViT by Matthias Minderer et al. The repository
     https://github.com/google-research/scenic/tree/main/scenic/projects/owl_vit was used as a reference.
     """
+
     def __init__(
             self,
             class_cost_w,
@@ -314,7 +315,6 @@ class HungarianLoss(nn.Module):
         class_cost = torch.einsum('nl, ml->nm', class_cost, target_labels)
 
         return class_cost
-
 
     def get_assignments(self, pred_logits, pred_bbox, target_labels, target_bbox):
         """
@@ -434,7 +434,7 @@ class HungarianLoss(nn.Module):
 
                     return torch.topk(torch.logical_not(row).to(dtype=torch.int32), k=num_predictions - num_matched)
 
-                indices = torch.zeros((num_predictions, ), dtype=torch.bool, device=device)
+                indices = torch.zeros((num_predictions,), dtype=torch.bool, device=device)
                 _, indices = get_unmatched_indices(indices, match[:, 0])
                 indices = indices.unsqueeze(dim=1)
 
