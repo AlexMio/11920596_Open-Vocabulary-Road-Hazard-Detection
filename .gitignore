@@ -1,3 +1,6 @@
 .idea/workspace.xml
+.idea/shelf
 *.egg-info
 data
+*.xml
+*lightning_logs
