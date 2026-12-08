@@ -1,3 +1,4 @@
+import torch
 from torch import optim
 import lightning as L
 
@@ -58,14 +59,14 @@ class LitOWLv2Wrapper(L.LightningModule):
 
     def test_step(self, batch, batch_idx):
         inp, target = batch
-        out = self.model(**inp)
 
-        out = {
-            "pred_logits": out.logits,
-            "pred_bbox": out.pred_boxes
-        }
+        with torch.autocast(str(self.device)):
+            out = self.model(**inp)
 
-        test_loss = self.loss_fcn(out, target)
+            out = {"pred_logits": out.logits, "pred_bbox": out.pred_boxes}
+
+            test_loss = self.loss_fcn(out, target)
+
         self.log("test_loss", test_loss, batch_size=inp['pixel_values'].shape[0], prog_bar=True)
 
     def configure_optimizers(self):
