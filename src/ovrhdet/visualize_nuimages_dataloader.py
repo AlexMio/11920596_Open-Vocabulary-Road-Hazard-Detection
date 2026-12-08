@@ -18,8 +18,8 @@ from ovrhdet.utils.box_utils import bbox_center2corner
 def get_preprocessed_image(pixel_values):
     pixel_values = pixel_values.squeeze().numpy()
     unnormalized_image = (
-            (pixel_values * np.array(OPENAI_CLIP_STD)[:, None, None])
-            + np.array(OPENAI_CLIP_MEAN)[:, None, None]
+        (pixel_values * np.array(OPENAI_CLIP_STD)[:, None, None])
+        + np.array(OPENAI_CLIP_MEAN)[:, None, None]
     )
     unnormalized_image = (unnormalized_image * 255).astype(np.uint8)
     unnormalized_image = np.moveaxis(unnormalized_image, 0, -1)
@@ -53,19 +53,12 @@ if __name__ == '__main__':
     if ds_path is None:
         raise Exception('The path to the NuImages dataset must be provided')
 
-    datasets = list(
-        get_train_val_dataset(
-            ds_path
-        )
-    )
+    datasets = list(get_train_val_dataset(ds_path))
 
-    datasets.append(
-        get_test_dataset(
-            ds_path
-        )
-    )
+    datasets.append(get_test_dataset(ds_path))
 
-    dataloaders = [(ds.phase, DataLoader(ds, shuffle=True, collate_fn=ds.collate_fn)) for ds in datasets]
+    dataloaders = [(ds.phase, DataLoader(ds, shuffle=True, collate_fn=ds.collate_fn))
+        for ds in datasets]
 
     for phase, dl in dataloaders:
         inp, target = next(iter(dl))
@@ -98,7 +91,13 @@ if __name__ == '__main__':
 
         for queries, bbox in zip(labels_queries, bboxes):
             # Draw bounding boxes and labels on the image
-            cv2.rectangle(image, (int(bbox[0]), int(bbox[1])), (int(bbox[2]), int(bbox[3])), (0, 0, 255), 2)
+            cv2.rectangle(
+                image,
+                (int(bbox[0]), int(bbox[1])),
+                (int(bbox[2]), int(bbox[3])),
+                (0, 0, 255),
+                2,
+            )
             if show_labels:
                 for i, query in enumerate(queries):
                     cv2.putText(
@@ -108,7 +107,7 @@ if __name__ == '__main__':
                         cv2.FONT_HERSHEY_SIMPLEX,
                         0.9,
                         (0, 0, 255),
-                        2
+                        2,
                     )
 
         cv2.imshow(f"{phase} dataset sample", image)

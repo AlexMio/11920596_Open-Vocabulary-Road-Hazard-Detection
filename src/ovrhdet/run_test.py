@@ -5,12 +5,11 @@ import lightning as L
 import getopt
 import sys
 
-
 if __name__ == "__main__":
     ds_path = None
 
     batch_size = 20
-    num_workers = 3
+    num_workers = 6
 
     shortopts = "p:b:w:"
     longopts = ["ds_path=", "batch_size=", "num_workers="]
@@ -39,9 +38,7 @@ if __name__ == "__main__":
 
     model = LitOWLv2Wrapper()
 
-    test_ds = get_test_dataset(
-        ds_path
-    )
+    test_ds = get_test_dataset(ds_path)
 
     test_dl = DataLoader(
         test_ds,
@@ -49,7 +46,7 @@ if __name__ == "__main__":
         pin_memory=True,
         batch_size=batch_size,
         num_workers=num_workers,
-        persistent_workers=True
+        persistent_workers=True,
     )
 
     trainer = L.Trainer()
