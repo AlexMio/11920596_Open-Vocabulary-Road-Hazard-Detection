@@ -1,5 +1,5 @@
 [project]
-name = "11920596_Open-Vocabulary-Road-Hazard-Detection"
+name = "ovrhdet"
 version = "0.1.0"
 description = "Open-Vocabulary road hazard detection with small vision transformers"
 readme = "README.md"
@@ -20,6 +20,7 @@ dependencies = [
     "scipy-stubs>=1.18.1.1",
     "torchvision>=0.29.2",
     "tensorboard>=2.22.0",
+    "filelock>=4.2.9",
 ]
 
 [tool.uv.sources]
@@ -32,3 +33,7 @@ url = "https://pypi.org/simple"
 [[tool.uv.index]]
 name = "pytorch-cu134"
 url = "https://download.pytorch.org/whl/cu134"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
