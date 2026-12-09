@@ -406,8 +406,8 @@ class HungarianLoss(nn.Module):
 
         batch_size, num_queries = pred_logits.shape[0], pred_logits.shape[-1]
 
-        target_labels = target["target_labels"]
-        target_bbox = [bbox_center2corner(bbox) for bbox in target["target_bbox"]]
+        target_labels = [label.clone() for label in target["target_labels"]]
+        target_bbox = [bbox_center2corner(bbox.clone()) for bbox in target["target_bbox"]]
 
         device = pred_logits.device
 
