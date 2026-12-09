@@ -152,5 +152,3 @@ class LitOWLv2Wrapper(L.LightningModule):
     def configure_optimizers(self):
         optimizer = optim.Adam(self.parameters(), lr=1e-5)
         return optimizer
-
-# CELU maybe for normaliz

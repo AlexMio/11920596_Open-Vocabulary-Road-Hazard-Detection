@@ -8,7 +8,6 @@ from torch.utils.data import DataLoader
 import torch.nn.functional as F
 import torch
 
-
 if __name__ == "__main__":
     hf_access_token = False
 
@@ -34,7 +33,9 @@ if __name__ == "__main__":
 
     # Get example processor for data transformation
     checkpoint = "google/owlv2-base-patch16"
-    processor = AutoProcessor.from_pretrained(checkpoint)  # By default, the processor expects PIL images
+    processor = AutoProcessor.from_pretrained(
+        checkpoint,
+    )  # By default, the processor expects PIL images
 
     # Get label names
     names = ds["train"].features["objects"]["category"].feature.names
@@ -42,28 +43,96 @@ if __name__ == "__main__":
     # Create queries and map them to dataset categories
     name_query_map = {
         "animal": ["a photo of an animal"],
-        "human.pedestrian.adult": ["a photo of a person", "a photo of a pedestrian", "a photo of an adult"],
-        "human.pedestrian.child": ["a photo of a person", "a photo of a pedestrian", "a photo of a child"],
-        "human.pedestrian.construction_worker": ["a photo of a person", "a photo of a pedestrian", "a photo of a construction worker"],
-        "human.pedestrian.personal_mobility": ["a photo of a person", "a photo of a pedestrian", "a photo of a person on a skateboard, scooter or segway"],
-        "human.pedestrian.police_officer": ["a photo of a person", "a photo of a pedestrian", "a photo of a police officer"],
-        "human.pedestrian.stroller": ["a photo of a stroller"],
-        "human.pedestrian.wheelchair": ["a photo of a wheelchair"],
-        "movable_object.barrier": ["a photo of a movable barrier"],
-        "movable_object.debris": ["a photo of road debris or trash"],
-        "movable_object.pushable_pullable": ["a photo of something pushable or pullable"],
-        "movable_object.trafficcone": ["a photo of a moveable traffic cone"],
-        "static_object.bicycle_rack": ["a photo of a bicycle rack"],
-        "vehicle.bicycle": ["a photo of a vehicle", "a photo of a bicycle"],
-        "vehicle.bus.bendy": ["a photo of a vehicle", "a photo of a bus", "a photo of a articulated bendy bus"],
-        "vehicle.bus.rigid": ["a photo of a vehicle", "a photo of a bus", "a photo of a rigid single-unit bus"],
-        "vehicle.car": ["a photo of a vehicle", "a photo of a car"],
-        "vehicle.construction": ["a photo of a vehicle", "a photo of a construction vehicle"],
-        "vehicle.emergency.ambulance": ["a photo of a vehicle", "a photo of an emergency vehicle", "a photo of an ambulance"],
-        "vehicle.emergency.police": ["a photo of a vehicle", "a photo of an emergency vehicle", "a photo of a police vehicle"],
-        "vehicle.motorcycle": ["a photo of a vehicle", "a photo of a motorcycle"],
-        "vehicle.trailer": ["a photo of a vehicle", "a photo of a trailer"],
-        "vehicle.truck": ["a photo of a vehicle", "a photo of a truck"],
+        "human.pedestrian.adult": [
+            "a photo of a person",
+            "a photo of a pedestrian",
+            "a photo of an adult",
+        ],
+        "human.pedestrian.child": [
+            "a photo of a person",
+            "a photo of a pedestrian",
+            "a photo of a child",
+        ],
+        "human.pedestrian.construction_worker": [
+            "a photo of a person",
+            "a photo of a pedestrian",
+            "a photo of a construction worker",
+        ],
+        "human.pedestrian.personal_mobility": [
+            "a photo of a person",
+            "a photo of a pedestrian",
+            "a photo of a person on a skateboard, scooter or segway",
+        ],
+        "human.pedestrian.police_officer": [
+            "a photo of a person",
+            "a photo of a pedestrian",
+            "a photo of a police officer",
+        ],
+        "human.pedestrian.stroller": [
+            "a photo of a stroller"
+        ],
+        "human.pedestrian.wheelchair": [
+            "a photo of a wheelchair"
+        ],
+        "movable_object.barrier": [
+            "a photo of a movable barrier"
+        ],
+        "movable_object.debris": [
+            "a photo of road debris or trash"
+        ],
+        "movable_object.pushable_pullable": [
+            "a photo of something pushable or pullable",
+        ],
+        "movable_object.trafficcone": [
+            "a photo of a moveable traffic cone"
+        ],
+        "static_object.bicycle_rack": [
+            "a photo of a bicycle rack"
+        ],
+        "vehicle.bicycle": [
+            "a photo of a vehicle",
+            "a photo of a bicycle"
+        ],
+        "vehicle.bus.bendy": [
+            "a photo of a vehicle",
+            "a photo of a bus",
+            "a photo of a articulated bendy bus",
+        ],
+        "vehicle.bus.rigid": [
+            "a photo of a vehicle",
+            "a photo of a bus",
+            "a photo of a rigid single-unit bus",
+        ],
+        "vehicle.car": [
+            "a photo of a vehicle",
+            "a photo of a car"
+        ],
+        "vehicle.construction": [
+            "a photo of a vehicle",
+            "a photo of a construction vehicle",
+        ],
+        "vehicle.emergency.ambulance": [
+            "a photo of a vehicle",
+            "a photo of an emergency vehicle",
+            "a photo of an ambulance",
+        ],
+        "vehicle.emergency.police": [
+            "a photo of a vehicle",
+            "a photo of an emergency vehicle",
+            "a photo of a police vehicle",
+        ],
+        "vehicle.motorcycle": [
+            "a photo of a vehicle",
+            "a photo of a motorcycle"
+        ],
+        "vehicle.trailer": [
+            "a photo of a vehicle",
+            "a photo of a trailer"
+        ],
+        "vehicle.truck": [
+            "a photo of a vehicle",
+            "a photo of a truck"
+        ],
     }
 
     # Get the set of query
@@ -81,13 +150,16 @@ if __name__ == "__main__":
         label_multi_hot = torch.zeros((num_queries,))
         for name_query in v:
             query_idx = queries.index(name_query)
-            label_multi_hot += F.one_hot(torch.tensor(query_idx), num_queries).to(dtype=torch.float32)
+            label_multi_hot += F.one_hot(torch.tensor(query_idx), num_queries).to(
+                dtype=torch.float32,
+            )
         name_label_map[k] = label_multi_hot
 
 
     def transform(batch):
         """
-        Transform a batch from the nuImages dataset to a format the checkpoint and the loss function can read.
+        Transform a batch from the nuImages dataset to a format the checkpoint and
+        the loss function can read.
 
         Args:
             batch (`dict`): A dictionary containing keys:
@@ -125,7 +197,9 @@ if __name__ == "__main__":
             num_objects = len(objs["category"])
 
             # Get multi-hot label vectors
-            labels_multi_hot = torch.stack([name_label_map[names[name_idx]] for name_idx in objs["category"]])
+            labels_multi_hot = torch.stack(
+                [name_label_map[names[name_idx]] for name_idx in objs["category"]],
+            )
 
             # Get bounding-boxes and normalize
             bbox = torch.tensor(objs["bbox"], dtype=torch.float32)
@@ -141,12 +215,27 @@ if __name__ == "__main__":
             num_objects_list.append(num_objects)
 
         # Process input and add ground-truth
-        processed_batch = processor(text=list(queries), images=batch["image"], return_tensors="pt")
-        processed_batch.update(bbox=bbox_list, labels=labels_list, num_objects=num_objects_list)
+        processed_batch = processor(
+            text=list(queries),
+            images=batch["image"],
+            return_tensors="pt",
+        )
+        processed_batch.update(
+            bbox=bbox_list,
+            labels=labels_list,
+            num_objects=num_objects_list,
+        )
 
-        # Expand dimension of input_ids and attention_masks for DataLoader to be able to load them
-        processed_batch["input_ids"] = torch.broadcast_to(processed_batch["input_ids"], size=(batch_size, -1, -1))
-        processed_batch["attention_mask"] = torch.broadcast_to(processed_batch["attention_mask"], size=(batch_size, -1, -1))
+        # Expand dimension of input_ids and attention_masks for DataLoader to be able
+        # to load them
+        processed_batch["input_ids"] = torch.broadcast_to(
+            processed_batch["input_ids"],
+            size=(batch_size, -1, -1),
+        )
+        processed_batch["attention_mask"] = torch.broadcast_to(
+            processed_batch["attention_mask"],
+            size=(batch_size, -1, -1),
+        )
         return processed_batch
 
 
@@ -160,7 +249,7 @@ if __name__ == "__main__":
             "attention_mask": batch[0]["attention_mask"],
             "pixel_values": pixel_values,
             "target_labels": labels,
-            "target_bbox": bbox
+            "target_bbox": bbox,
         }
 
 

@@ -3,7 +3,8 @@ import torch
 
 def bbox_center2corner(center_bbox: torch.Tensor) -> torch.Tensor:
     """
-    Transforms bounding-boxes from center coordinates and patch size to corner coordinates.
+    Transforms bounding-boxes from center coordinates and patch size to corner
+    coordinates.
 
     :param center_bbox: Bounding-boxes in [cx, cy, w, h] as a tensor of shape (..., 4).
     :type center_bbox: `torch.Tensor`
@@ -19,9 +20,11 @@ def bbox_center2corner(center_bbox: torch.Tensor) -> torch.Tensor:
 
 def bbox_corner2center(corner_bbox: torch.Tensor) -> torch.Tensor:
     """
-    Transforms bounding-boxes from corner coordinates to center coordinates and patch size.
+    Transforms bounding-boxes from corner coordinates to center coordinates and patch
+    size.
 
-    :param corner_bbox: Bounding-boxes in [x1, y1, x2, y2] as a tensor of shape (..., 4).
+    :param corner_bbox: Bounding-boxes in [x1, y1, x2, y2] as a tensor of shape
+                        (..., 4).
     :type corner_bbox: `torch.Tensor`
 
     :return: Bounding-boxes in [cx, cy, w, h] as a tensor of shape (..., 4).
