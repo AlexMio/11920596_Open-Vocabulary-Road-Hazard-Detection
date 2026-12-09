@@ -462,11 +462,13 @@ class NuImagesForOWLv2Wrapper(Dataset):
             dtype=torch.float32,
         )
 
-        # Normalize bounding-boxes with width and height of image
+        # Normalize bounding-boxes with the maximum of width and height of image,
+        # because OWLv2 returns bounding-boxes at this scale
         if 0 not in bbox.shape:
+            denom = float(max(file_data["width"], file_data["height"]))
             bbox = bbox_corner2center(bbox)
-            bbox[:, [0, 2]] = bbox[:, [0, 2]] / file_data["width"]
-            bbox[:, [1, 3]] = bbox[:, [1, 3]] / file_data["height"]
+            bbox[:, [0, 2]] = bbox[:, [0, 2]] / denom
+            bbox[:, [1, 3]] = bbox[:, [1, 3]] / denom
 
         # Process input and add ground-truth
         output = self.processor(images=image, return_tensors="pt")
