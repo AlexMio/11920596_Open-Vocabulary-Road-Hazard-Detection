@@ -78,13 +78,17 @@ def load_or_build_nuim_index(
     lock_path = cache_path.with_suffix(".lock")
 
     if not force_rebuild and cache_path.exists():
+        print("Loading NuImages index from cache")
         with open(cache_path, "rb") as f:
             return pickle.load(f)
 
     with FileLock(str(lock_path), timeout=60):
         if not force_rebuild and cache_path.exists():
+            print("Loading NuImages index from cache")
             with open(cache_path, "rb") as f:
                 return pickle.load(f)
+
+        print("Building NuImages index")
 
         nuim = NuImages(nuim_version, dataroot, verbose=False, lazy=False)
 
