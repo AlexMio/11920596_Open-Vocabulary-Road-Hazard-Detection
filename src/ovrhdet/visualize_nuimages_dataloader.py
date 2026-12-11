@@ -85,8 +85,7 @@ if __name__ == '__main__':
         if 0 not in bboxes.shape:
             bboxes = bbox_center2corner(bboxes)
             bboxes[:, [0, 2]] = bboxes[:, [0, 2]] * 1600
-            bboxes[:, [1, 3]] = bboxes[:, [1, 3]] * 900
-
+            bboxes[:, [1, 3]] = bboxes[:, [1, 3]] * 1600
         bboxes = bboxes.tolist()
 
         for queries, bbox in zip(labels_queries, bboxes):
