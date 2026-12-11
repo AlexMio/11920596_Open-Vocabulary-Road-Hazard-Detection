@@ -1,4 +1,4 @@
-from ovrhdet.models.lightning_owlv2 import LitOWLv2Wrapper
+from ovrhdet.models.custom_owlv2.lightning_owlv2 import LitOWLv2Wrapper
 from ovrhdet.utils.nuimages_dataset import get_test_dataset
 from torch.utils.data import DataLoader
 import lightning as L
