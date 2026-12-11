@@ -3,3 +3,4 @@
 data
 *.xml
 *lightning_logs
+wandb
