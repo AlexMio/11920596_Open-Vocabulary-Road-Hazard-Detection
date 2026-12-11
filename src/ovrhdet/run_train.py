@@ -1,9 +1,22 @@
-from ovrhdet.models.custom_owlv2.lightning_owlv2 import LitOWLv2Wrapper
+from ovrhdet.models.custom_owlv2.lightning_owlv2 import LitCustomOWLv2Wrapper
+from ovrhdet.models.custom_owlv2.frozen_backbone_with_owlv2_heads import (
+    FrozenBackboneWithOwlv2HeadsConfig,
+)
 from ovrhdet.utils.nuimages_dataset import get_train_val_dataset
+
+import wandb
+
 from torch.utils.data import DataLoader
 import lightning as L
-from argparse import ArgumentParser
+from lightning.pytorch.loggers import WandbLogger
+from lightning.pytorch.callbacks import ModelCheckpoint
 
+from pathlib import Path
+from argparse import ArgumentParser
+from datetime import datetime
+
+
+HERE = Path(__file__).resolve().parent
 
 if __name__ == "__main__":
     parser = ArgumentParser()
@@ -13,40 +26,57 @@ if __name__ == "__main__":
         "--ds_path",
         type=str,
         help="Path to NuImages dataset",
-        required=True
+        required=True,
+    )
+    parser.add_argument(
+        "-m",
+        "--model_config_path",
+        type=str,
+        help="Path to model config",
+        default=str(
+            HERE / "models" / "config" / "frozen_backbone_with_owlv2_heads_default",
+        ),
     )
     parser.add_argument(
         "-b",
         "--batch_size",
         type=int,
         help="Batch size",
-        default=10
+        default=10,
     )
     parser.add_argument(
         "-w",
         "--num_workers",
         type=int,
         help="Number of workers used in dataloading",
-        default=3
+        default=3,
     )
 
     parser.add_argument(
         "--profiler",
         type=str,
         help="Which profiler to run. None if unset",
-        default=None
+        default=None,
     )
 
     parser.add_argument(
         "--fast_dev_run",
         type=int,
         help="How many batches to run in fast dev mode. Unset to run normally",
-        default=None
+        default=None,
+    )
+
+    parser.add_argument(
+        "--max_epochs",
+        type=int,
+        help="The maximum number of epochs to train",
+        default=10,
     )
 
     args = parser.parse_args()
 
-    model = LitOWLv2Wrapper()
+    cfg = FrozenBackboneWithOwlv2HeadsConfig.from_pretrained(args.model_config_path)
+    model = LitCustomOWLv2Wrapper(cfg.to_dict())
 
     train_ds, val_ds = get_train_val_dataset(args.ds_path)
 
@@ -56,7 +86,7 @@ if __name__ == "__main__":
         pin_memory=True,
         batch_size=args.batch_size,
         num_workers=args.num_workers,
-        persistent_workers=True,
+        persistent_workers=False,
     )
 
     val_dl = DataLoader(
@@ -65,8 +95,37 @@ if __name__ == "__main__":
         pin_memory=True,
         batch_size=args.batch_size,
         num_workers=args.num_workers,
-        persistent_workers=True,
+        persistent_workers=False,
     )
 
-    trainer = L.Trainer(profiler=args.profiler, fast_dev_run=args.fast_dev_run)
-    trainer.fit(model=model, train_dataloaders=train_dl, val_dataloaders=val_dl)
+    experiment_name = datetime.now().strftime('%Y%m-%d%H-%M%S')
+
+    wandb_logger = WandbLogger(
+        project="OpenVocabularyRoadHazardDetection",
+        name=f"{cfg.backbone_name}-owlv2heads-{experiment_name}",
+    )
+
+    checkpoint_callback = ModelCheckpoint(
+        monitor="val/loss",
+        mode="min",
+        save_top_k=1,
+        filename=f"{cfg.backbone_name}-owlv2heads-{experiment_name}" + "-{epoch:02d}",
+        dirpath=HERE / "exports" / "run" / experiment_name,
+    )
+
+    trainer = L.Trainer(
+        max_epochs=args.max_epochs,
+        logger=wandb_logger,
+        callbacks=[checkpoint_callback],
+        profiler=args.profiler,
+        fast_dev_run=args.fast_dev_run,
+    )
+
+    try:
+        trainer.fit(
+            model=model,
+            train_dataloaders=train_dl,
+            val_dataloaders=val_dl,
+        )
+    finally:
+        wandb.finish()

@@ -232,6 +232,44 @@ def get_test_dataset(
     return test_ds
 
 
+def get_mini_dataset(
+    dataroot: str,
+    cache_dir: str | None = None,
+    force_rebuild: bool = False,
+) -> NuImagesForOWLv2Wrapper:
+    """
+    Gets the mini dataset.
+
+    :param dataroot: The root path of the NuImages dataset.
+    :param cache_dir: Directory for where to store the cache for the dataset index.
+    :param force_rebuild: Whether to force rebuilding the dataset index, ignoring
+                          existing caches.
+    :return: Mini dataset.
+    """
+    nuim_version = "v1.0-mini"
+
+    # Load or build an index for NuImages
+    index_data = load_or_build_nuim_index(
+        nuim_version=nuim_version,
+        dataroot=dataroot,
+        cache_dir=cache_dir,
+        force_rebuild=force_rebuild,
+    )
+
+    sample_data_tokens = index_data["sample_data_tokens"]
+
+    mini_ds = NuImagesForOWLv2Wrapper(
+        nuim_version,
+        dataroot,
+        index_data=index_data,
+        cache_dir=cache_dir,
+        sample_data_tokens=sample_data_tokens,
+        phase='mini',
+    )
+
+    return mini_ds
+
+
 class NuImagesForOWLv2Wrapper(Dataset):
     name_query_map = {
         "animal": [

@@ -21,6 +21,7 @@ dependencies = [
     "torchvision>=0.29.2",
     "tensorboard>=2.22.0",
     "filelock>=4.2.9",
+    "wandb>=0.31.3",
 ]
 
 [tool.uv.sources]

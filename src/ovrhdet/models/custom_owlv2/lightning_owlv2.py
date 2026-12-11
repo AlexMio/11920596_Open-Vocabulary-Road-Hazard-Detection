@@ -3,16 +3,25 @@ from torch import optim
 import lightning as L
 import torchmetrics
 
-from ovrhdet.models.config.loaders import load_local_owlv2_model
-from ovrhdet.utils.losses import HungarianLoss
 from ovrhdet.models.custom_owlv2.post_process import process_multi_label_for_map
+from ovrhdet.models.custom_owlv2.frozen_backbone_with_owlv2_heads import (
+    FrozenBackboneWithOwlv2Heads,
+    FrozenBackboneWithOwlv2HeadsConfig
+)
 
 
-class LitOWLv2Wrapper(L.LightningModule):
-    def __init__(self):
+class LitCustomOWLv2Wrapper(L.LightningModule):
+    def __init__(
+        self,
+        hparams_dict: dict,
+    ):
         super().__init__()
+        config = FrozenBackboneWithOwlv2HeadsConfig(**hparams_dict)
+        self.model = FrozenBackboneWithOwlv2Heads(config)
 
-        self.model = load_local_owlv2_model()
+        # self.model = model
+        self.config = self.model.config
+        self.save_hyperparameters()
 
         # Freeze every parameter except the bounding-box and class estimators
         for name, child in self.model.named_children():
@@ -21,17 +30,6 @@ class LitOWLv2Wrapper(L.LightningModule):
                     parameter.requires_grad_(True)
                 else:
                     parameter.requires_grad_(False)
-
-        self.loss_fcn = HungarianLoss(
-            class_cost_w=1.0,
-            giou_cost_w=1.0,
-            l1_cost_w=1.0,
-            focal_alpha=0.3,
-            focal_gamma=2.0,
-            class_loss_w=1.0,
-            giou_loss_w=1.0,
-            l1_loss_w=1.0,
-        )
 
         self.train_metrics = torchmetrics.MetricCollection(
             {
@@ -52,12 +50,7 @@ class LitOWLv2Wrapper(L.LightningModule):
         with torch.autocast(str(self.device)):
             out = self.model(**inp)
 
-            out = {
-                "pred_logits": out.logits,
-                "pred_bbox": out.pred_boxes,
-            }
-
-            loss = self.loss_fcn(out, target)
+            loss = self.model.loss_fcn(out, target)
 
             map_pred, map_target = process_multi_label_for_map(
                 out,
@@ -67,15 +60,15 @@ class LitOWLv2Wrapper(L.LightningModule):
             batch_eval = self.train_metrics(map_pred, map_target)
 
         metrics = {
-            "train_map": batch_eval["train_map"],
-            "train_map_50": batch_eval["train_map_50"],
-            "train_loss": loss,
+            "train/map": batch_eval["train_map"],
+            "train/map_50": batch_eval["train_map_50"],
+            "train/loss": loss,
         }
 
         self.log_dict(
             metrics,
+            on_epoch=True,
             on_step=True,
-            on_epoch=False,
             batch_size=batch_size,
             prog_bar=True,
         )
@@ -88,12 +81,7 @@ class LitOWLv2Wrapper(L.LightningModule):
         with torch.autocast(str(self.device)):
             out = self.model(**inp)
 
-            out = {
-                "pred_logits": out.logits,
-                "pred_bbox": out.pred_boxes,
-            }
-
-            val_loss = self.loss_fcn(out, target)
+            val_loss = self.model.loss_fcn(out, target)
 
             map_pred, map_target = process_multi_label_for_map(
                 out,
@@ -103,15 +91,13 @@ class LitOWLv2Wrapper(L.LightningModule):
             batch_eval = self.val_metrics(map_pred, map_target)
 
         metrics = {
-            "val_map": batch_eval["val_map"],
-            "val_map_50": batch_eval["val_map_50"],
-            "val_loss": val_loss,
+            "val/map": batch_eval["val_map"],
+            "val/map_50": batch_eval["val_map_50"],
+            "val/loss": val_loss,
         }
 
         self.log_dict(
             metrics,
-            on_step=True,
-            on_epoch=True,
             batch_size=batch_size,
             prog_bar=True,
         )
@@ -124,9 +110,7 @@ class LitOWLv2Wrapper(L.LightningModule):
         with torch.autocast(str(self.device)):
             out = self.model(**inp)
 
-            out = {"pred_logits": out.logits, "pred_bbox": out.pred_boxes}
-
-            test_loss = self.loss_fcn(out, target)
+            test_loss = self.model.loss_fcn(out, target)
 
             map_pred, map_target = process_multi_label_for_map(
                 out,
@@ -136,19 +120,22 @@ class LitOWLv2Wrapper(L.LightningModule):
             batch_eval = self.test_metrics(map_pred, map_target)
 
         metrics = {
-            "test_map": batch_eval["test_map"],
-            "test_map_50": batch_eval["test_map_50"],
-            "test_loss": test_loss,
+            "test/map": batch_eval["test_map"],
+            "test/map_50": batch_eval["test_map_50"],
+            "test/loss": test_loss,
         }
 
         self.log_dict(
             metrics,
-            on_step=True,
-            on_epoch=True,
             batch_size=batch_size,
             prog_bar=True,
         )
 
     def configure_optimizers(self):
-        optimizer = optim.Adam(self.parameters(), lr=1e-5)
+        trainable_params = [p for p in self.parameters() if p.requires_grad]
+        optimizer = optim.Adam(
+            trainable_params,
+            lr=self.config.lr,
+            weight_decay=self.config.weight_decay,
+        )
         return optimizer
