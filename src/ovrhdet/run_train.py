@@ -30,6 +30,20 @@ if __name__ == "__main__":
         default=3
     )
 
+    parser.add_argument(
+        "--profiler",
+        type=str,
+        help="Which profiler to run. None if unset",
+        default=None
+    )
+
+    parser.add_argument(
+        "--fast_dev_run",
+        type=int,
+        help="How many batches to run in fast dev mode. Unset to run normally",
+        default=None
+    )
+
     args = parser.parse_args()
 
     model = LitOWLv2Wrapper()
@@ -54,6 +68,5 @@ if __name__ == "__main__":
         persistent_workers=True,
     )
 
-    trainer = L.Trainer()
-
+    trainer = L.Trainer(profiler=args.profiler, fast_dev_run=args.fast_dev_run)
     trainer.fit(model=model, train_dataloaders=train_dl, val_dataloaders=val_dl)
