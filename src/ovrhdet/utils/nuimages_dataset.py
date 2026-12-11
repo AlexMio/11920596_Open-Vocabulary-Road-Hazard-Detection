@@ -138,22 +138,18 @@ def load_or_build_nuim_index(
 
 
 def get_train_val_dataset(
-    dataroot,
-    cache_dir=None,
-    force_rebuild=False,
-):
+    dataroot: str,
+    cache_dir: str | None = None,
+    force_rebuild: bool = False,
+) -> Tuple[NuImagesForOWLv2Wrapper, NuImagesForOWLv2Wrapper]:
     """
     Gets the training/validation datasets.
 
     :param dataroot: The root path of the NuImages dataset.
-    :type dataroot: `str`
     :param cache_dir: Directory for where to store the cache for the dataset index.
-    :type cache_dir: 'str'
     :param force_rebuild: Whether to force rebuilding the dataset index, ignoring
                           existing caches.
-    :type force_rebuild: `bool`
     :return: Training and validation dataset.
-    :rtype: `Tuple[NuImagesForOWLv2Wrapper, NuImagesForOWLv2Wrapper]`
     """
     nuim_version = "v1.0-train"
 
@@ -199,22 +195,18 @@ def get_train_val_dataset(
 
 
 def get_test_dataset(
-    dataroot,
-    cache_dir=None,
-    force_rebuild=False,
-):
+    dataroot: str,
+    cache_dir: str | None = None,
+    force_rebuild: bool = False,
+) -> NuImagesForOWLv2Wrapper:
     """
     Gets the test dataset.
 
     :param dataroot: The root path of the NuImages dataset.
-    :type dataroot: `str`
     :param cache_dir: Directory for where to store the cache for the dataset index.
-    :type cache_dir: 'str'
     :param force_rebuild: Whether to force rebuilding the dataset index, ignoring
                           existing caches.
-    :type force_rebuild: `bool`
     :return: Test dataset.
-    :rtype: `NuImagesForOWLv2Wrapper`
     """
     nuim_version = "v1.0-val"
 
