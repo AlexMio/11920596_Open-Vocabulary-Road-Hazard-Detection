@@ -1,15 +1,10 @@
-import sys
-import getopt
-
 import torch
 from torch.utils.data import DataLoader
-
 from transformers.utils.constants import OPENAI_CLIP_MEAN, OPENAI_CLIP_STD
-
 import cv2
 import numpy as np
-
 from PIL import Image
+from argparse import ArgumentParser
 
 from ovrhdet.utils.nuimages_dataset import get_train_val_dataset, get_test_dataset
 from ovrhdet.utils.box_utils import bbox_center2corner
@@ -28,37 +23,33 @@ def get_preprocessed_image(pixel_values):
 
 
 if __name__ == '__main__':
-    ds_path = None
-    show_labels = False
+    parser = ArgumentParser()
 
-    shortopts = "p:l"
-    longopts = ["ds_path=", "show_labels"]
+    parser.add_argument(
+        "-p",
+        "--ds_path",
+        type=str,
+        help="Path to NuImages dataset",
+        required=True,
+    )
+    parser.add_argument(
+        "-l",
+        "--show_labels",
+        action="store_true",
+        help="Show labels",
+        default=False,
+    )
 
-    try:
-        opts, args = getopt.getopt(sys.argv[1:], shortopts, longopts)
-    except getopt.GetoptError as err:
-        print(f"Error: {err}")
-        sys.exit(1)
+    args = parser.parse_args()
 
-    for opt, arg in opts:
-        if opt in ("-p", "--ds_path"):
-            ds_path = arg
+    datasets = list(get_train_val_dataset(args.ds_path))
 
-        elif opt in ("-l", "--show_labels"):
-            show_labels = True
+    datasets.append(get_test_dataset(args.ds_path))
 
-        else:
-            Warning(f"Option {opt} invalid")
-
-    if ds_path is None:
-        raise Exception('The path to the NuImages dataset must be provided')
-
-    datasets = list(get_train_val_dataset(ds_path))
-
-    datasets.append(get_test_dataset(ds_path))
-
-    dataloaders = [(ds.phase, DataLoader(ds, shuffle=True, collate_fn=ds.collate_fn))
-        for ds in datasets]
+    dataloaders = [
+        (ds.phase, DataLoader(ds, shuffle=True, collate_fn=ds.collate_fn))
+        for ds in datasets
+    ]
 
     for phase, dl in dataloaders:
         inp, target = next(iter(dl))
@@ -97,7 +88,7 @@ if __name__ == '__main__':
                 (0, 0, 255),
                 2,
             )
-            if show_labels:
+            if args.show_labels:
                 for i, query in enumerate(queries):
                     cv2.putText(
                         image,
