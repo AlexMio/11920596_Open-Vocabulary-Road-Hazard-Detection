@@ -119,6 +119,7 @@ if __name__ == "__main__":
         callbacks=[checkpoint_callback],
         profiler=args.profiler,
         fast_dev_run=args.fast_dev_run,
+        precision="16-mixed"
     )
 
     try:

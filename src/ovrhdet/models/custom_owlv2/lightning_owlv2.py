@@ -1,4 +1,3 @@
-import torch
 from torch import optim
 import lightning as L
 import torchmetrics
@@ -47,17 +46,16 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
         inp, target = batch
         batch_size = inp['pixel_values'].shape[0]
 
-        with torch.autocast(str(self.device)):
-            out = self.model(**inp)
+        out = self.model(**inp)
 
-            loss = self.model.loss_fcn(out, target)
+        loss = self.model.loss_fcn(out, target)
 
-            map_pred, map_target = process_multi_label_for_map(
-                out,
-                target,
-                threshold=0.2,
-            )
-            batch_eval = self.train_metrics(map_pred, map_target)
+        map_pred, map_target = process_multi_label_for_map(
+            out,
+            target,
+            threshold=0.2,
+        )
+        batch_eval = self.train_metrics(map_pred, map_target)
 
         metrics = {
             "train/map": batch_eval["train_map"],
@@ -78,17 +76,16 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
         inp, target = batch
         batch_size = inp['pixel_values'].shape[0]
 
-        with torch.autocast(str(self.device)):
-            out = self.model(**inp)
+        out = self.model(**inp)
 
-            val_loss = self.model.loss_fcn(out, target)
+        val_loss = self.model.loss_fcn(out, target)
 
-            map_pred, map_target = process_multi_label_for_map(
-                out,
-                target,
-                threshold=0.2,
-            )
-            batch_eval = self.val_metrics(map_pred, map_target)
+        map_pred, map_target = process_multi_label_for_map(
+            out,
+            target,
+            threshold=0.2,
+        )
+        batch_eval = self.val_metrics(map_pred, map_target)
 
         metrics = {
             "val/map": batch_eval["val_map"],
@@ -107,17 +104,16 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
 
         batch_size = inp['pixel_values'].shape[0]
 
-        with torch.autocast(str(self.device)):
-            out = self.model(**inp)
+        out = self.model(**inp)
 
-            test_loss = self.model.loss_fcn(out, target)
+        test_loss = self.model.loss_fcn(out, target)
 
-            map_pred, map_target = process_multi_label_for_map(
-                out,
-                target,
-                threshold=0.2,
-            )
-            batch_eval = self.test_metrics(map_pred, map_target)
+        map_pred, map_target = process_multi_label_for_map(
+            out,
+            target,
+            threshold=0.2,
+        )
+        batch_eval = self.test_metrics(map_pred, map_target)
 
         metrics = {
             "test/map": batch_eval["test_map"],
