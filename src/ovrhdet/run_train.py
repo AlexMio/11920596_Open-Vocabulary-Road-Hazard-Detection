@@ -73,10 +73,17 @@ if __name__ == "__main__":
         default=10,
     )
 
+    parser.add_argument(
+        "--log_every_n_steps",
+        type=int,
+        help="Only log every n steps",
+        default=20,
+    )
+
     args = parser.parse_args()
 
     cfg = FrozenBackboneWithOwlv2HeadsConfig.from_pretrained(args.model_config_path)
-    model = LitCustomOWLv2Wrapper(cfg.to_dict())
+    model = LitCustomOWLv2Wrapper(cfg.to_dict(), args.log_every_n_steps)
 
     train_ds, val_ds = get_train_val_dataset(args.ds_path)
 
@@ -119,6 +126,7 @@ if __name__ == "__main__":
         callbacks=[checkpoint_callback],
         profiler=args.profiler,
         fast_dev_run=args.fast_dev_run,
+        log_every_n_steps=args.log_every_n_steps,
         precision="16-mixed"
     )
 

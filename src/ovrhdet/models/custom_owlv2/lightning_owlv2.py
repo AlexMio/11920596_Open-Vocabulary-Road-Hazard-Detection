@@ -1,6 +1,8 @@
+import torch.linalg
 from torch import optim
 import lightning as L
 import torchmetrics
+from torch.optim import Optimizer
 
 from ovrhdet.models.custom_owlv2.post_process import process_multi_label_for_map
 from ovrhdet.models.custom_owlv2.frozen_backbone_with_owlv2_heads import (
@@ -13,10 +15,13 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
     def __init__(
         self,
         hparams_dict: dict,
+        log_every_n_steps: int = 20,
     ):
         super().__init__()
         config = FrozenBackboneWithOwlv2HeadsConfig(**hparams_dict)
         self.model = FrozenBackboneWithOwlv2Heads(config)
+
+        self.log_every_n_steps = log_every_n_steps
 
         # self.model = model
         self.config = self.model.config
@@ -47,7 +52,6 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
         batch_size = inp['pixel_values'].shape[0]
 
         out = self.model(**inp)
-
         loss = self.model.loss_fcn(out, target)
 
         map_pred, map_target = process_multi_label_for_map(
@@ -55,16 +59,11 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             target,
             threshold=0.2,
         )
-        batch_eval = self.train_metrics(map_pred, map_target)
+        self.train_metrics.update(map_pred, map_target)
 
-        metrics = {
-            "train/map": batch_eval["train_map"],
-            "train/map_50": batch_eval["train_map_50"],
-            "train/loss": loss,
-        }
-
-        self.log_dict(
-            metrics,
+        self.log(
+            "train/loss",
+            loss,
             on_epoch=True,
             on_step=True,
             batch_size=batch_size,
@@ -72,12 +71,21 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
         )
         return loss
 
+    def on_train_epoch_end(self) -> None:
+        epoch_eval = self.train_metrics.compute()
+        self.log_dict(
+            {
+                "train/map": epoch_eval["train_map"],
+                "train/map_50": epoch_eval["train_map_50"],
+            }
+        )
+        self.train_metrics.reset()
+
     def validation_step(self, batch, batch_idx):
         inp, target = batch
         batch_size = inp['pixel_values'].shape[0]
 
         out = self.model(**inp)
-
         val_loss = self.model.loss_fcn(out, target)
 
         map_pred, map_target = process_multi_label_for_map(
@@ -85,19 +93,24 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             target,
             threshold=0.2,
         )
-        batch_eval = self.val_metrics(map_pred, map_target)
+        self.val_metrics.update(map_pred, map_target)
 
-        metrics = {
-            "val/map": batch_eval["val_map"],
-            "val/map_50": batch_eval["val_map_50"],
-            "val/loss": val_loss,
-        }
-
-        self.log_dict(
-            metrics,
+        self.log(
+            "val/loss",
+            val_loss,
             batch_size=batch_size,
             prog_bar=True,
         )
+
+    def on_validation_epoch_end(self) -> None:
+        epoch_eval = self.val_metrics.compute()
+        self.log_dict(
+            {
+                "val/map": epoch_eval["val_map"],
+                "val/map_50": epoch_eval["val_map_50"],
+            }
+        )
+        self.val_metrics.reset()
 
     def test_step(self, batch, batch_idx):
         inp, target = batch
@@ -105,7 +118,6 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
         batch_size = inp['pixel_values'].shape[0]
 
         out = self.model(**inp)
-
         test_loss = self.model.loss_fcn(out, target)
 
         map_pred, map_target = process_multi_label_for_map(
@@ -113,19 +125,24 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             target,
             threshold=0.2,
         )
-        batch_eval = self.test_metrics(map_pred, map_target)
+        self.test_metrics.update(map_pred, map_target)
 
-        metrics = {
-            "test/map": batch_eval["test_map"],
-            "test/map_50": batch_eval["test_map_50"],
-            "test/loss": test_loss,
-        }
-
-        self.log_dict(
-            metrics,
+        self.log(
+            "test/loss",
+            test_loss,
             batch_size=batch_size,
             prog_bar=True,
         )
+
+    def on_test_epoch_end(self) -> None:
+        epoch_eval = self.test_metrics.compute()
+        self.log_dict(
+            {
+            "test/map": epoch_eval["test_map"],
+            "test/map_50": epoch_eval["test_map_50"],
+            }
+        )
+        self.test_metrics.reset()
 
     def configure_optimizers(self):
         trainable_params = [p for p in self.parameters() if p.requires_grad]
@@ -135,3 +152,23 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             weight_decay=self.config.weight_decay,
         )
         return optimizer
+
+    def on_before_optimizer_step(self, optimizer: Optimizer) -> None:
+        if self.global_step % self.log_every_n_steps != 0:
+            return
+        else:
+            stats = {}
+            total_sq_norm = 0.0
+            for name, param in self.model.named_parameters():
+                if param.grad is None:
+                    continue
+
+                grad = param.grad.detach()
+
+                layer_norm = torch.linalg.vector_norm(grad).item()
+                stats[f"grad_norm/{name}"] = layer_norm
+                total_sq_norm += layer_norm**2
+
+            stats["grad_norm/total_sq_norm"] = total_sq_norm**0.5
+
+        self.log_dict(stats, on_step=True, on_epoch=True)
