@@ -10,10 +10,12 @@ from torch.utils.data import DataLoader
 import lightning as L
 from lightning.pytorch.loggers import WandbLogger
 from lightning.pytorch.callbacks import ModelCheckpoint
+from lightning.pytorch.plugins.precision import MixedPrecision
 
 from pathlib import Path
 from argparse import ArgumentParser
 from datetime import datetime
+import torch
 
 
 HERE = Path(__file__).resolve().parent
@@ -120,6 +122,20 @@ if __name__ == "__main__":
         dirpath=HERE / "exports" / "run" / experiment_name,
     )
 
+    scaler = torch.amp.GradScaler(
+        device="cuda" if torch.cuda.is_available() else "cpu",
+        init_scale=2 ** 10,  # 1024 instead of default 65536
+        backoff_factor=0.25,  # Faster backoff if overflow occurs
+        growth_factor=2.0,
+        growth_interval=2000,
+    )
+
+    precision_plugin = MixedPrecision(
+        precision="16-mixed",
+        device="cuda" if torch.cuda.is_available() else "cpu",
+        scaler=scaler,
+    )
+
     trainer = L.Trainer(
         max_epochs=args.max_epochs,
         logger=wandb_logger,
@@ -127,7 +143,7 @@ if __name__ == "__main__":
         profiler=args.profiler,
         fast_dev_run=args.fast_dev_run,
         log_every_n_steps=args.log_every_n_steps,
-        precision="16-mixed"
+        plugins=[precision_plugin],
     )
 
     try:

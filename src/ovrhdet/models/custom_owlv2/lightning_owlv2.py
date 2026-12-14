@@ -23,7 +23,6 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
 
         self.log_every_n_steps = log_every_n_steps
 
-        # self.model = model
         self.config = self.model.config
         self.save_hyperparameters()
 
@@ -145,11 +144,12 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
         self.test_metrics.reset()
 
     def configure_optimizers(self):
-        trainable_params = [p for p in self.parameters() if p.requires_grad]
-        optimizer = optim.Adam(
+        trainable_params = [p for p in self.model.parameters() if p.requires_grad]
+        optimizer = optim.AdamW(
             trainable_params,
             lr=self.config.lr,
-            weight_decay=self.config.weight_decay,
+            betas=(0.9, 0.999),
+            eps=1e-8,
         )
         return optimizer
 
