@@ -1,3 +1,9 @@
+"""
+This is a reimplementation of the Hungarian Loss introduced with DETR and modified with
+the adjustments by OWLv2.
+"""
+
+
 import torch.nn as nn
 import torch.nn.functional as F
 import torch
@@ -16,9 +22,6 @@ def focal_sigmoid_cost(
 
     Relevant code from
     https://github.com/google-research/scenic/blob/main/scenic/projects/owl_vit/losses.py
-
-    Relevant code:
-    https://github.com/fundamentalvision/Deformable-DETR/blob/main/models/matcher.py#L76
 
     :param logit: Sigmoid classification logit(s).
     :param alpha: Alpha scaling factor for focal loss.
