@@ -109,17 +109,20 @@ if __name__ == "__main__":
 
     experiment_name = datetime.now().strftime('%Y%m-%d%H-%M%S')
 
+    experiment_dir = HERE / "exports" / "run" / experiment_name
+
     wandb_logger = WandbLogger(
         project="OpenVocabularyRoadHazardDetection",
         name=f"{cfg.backbone_name}-owlv2heads-{experiment_name}",
+        save_dir=experiment_dir,
     )
 
     checkpoint_callback = ModelCheckpoint(
         monitor="val/loss",
         mode="min",
-        save_top_k=1,
+        save_top_k=-1,
         filename=f"{cfg.backbone_name}-owlv2heads-{experiment_name}" + "-{epoch:02d}",
-        dirpath=HERE / "exports" / "run" / experiment_name,
+        dirpath=experiment_dir / "checkpoints",
     )
 
     scaler = torch.amp.GradScaler(
