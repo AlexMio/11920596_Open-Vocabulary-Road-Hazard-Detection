@@ -1,0 +1,52 @@
+{
+  "os":  "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "python":  "CPython 3.14.10",
+  "startedAt":  "2026-12-14T23:48:08.103883Z",
+  "args":  [
+    "-p",
+    "/home/alex/nuimages",
+    "-b",
+    "20",
+    "-w",
+    "3"
+  ],
+  "program":  "/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/src/ovrhdet/run_train.py",
+  "codePath":  "src/ovrhdet/run_train.py",
+  "codePathLocal":  "run_train.py",
+  "git":  {
+    "remote":  "https://github.com/AlexMio/11920596_Open-Vocabulary-Road-Hazard-Detection.git",
+    "commit":  "001a69d184183609480afe65cd46b28cb952ad6b"
+  },
+  "email":  "e11920596@student.tuwien.ac.at",
+  "root":  ".",
+  "host":  "cachyos-x8664",
+  "executable":  "/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/.venv/bin/python",
+  "cpu_count":  6,
+  "cpu_count_logical":  6,
+  "gpu":  "NVIDIA GeForce RTX 2070",
+  "gpu_count":  1,
+  "disk":  {
+    "/":  {
+      "total":  "1996101832704",
+      "used":  "145493733376"
+    }
+  },
+  "memory":  {
+    "total":  "33574588416"
+  },
+  "cpu":  {
+    "model":  "Intel(R) Core(TM) i5-8600K CPU @ 3.60GHz"
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "NVIDIA GeForce RTX 2070",
+      "memoryTotal":  "8589934592",
+      "cudaCores":  2304,
+      "architecture":  "Turing",
+      "uuid":  "GPU-bdd61bec-1a9f-fd1d-2545-4f10593891b6",
+      "pciBusId":  "00000000:01:00.0"
+    }
+  ],
+  "cudaVersion":  "13.5",
+  "writerId":  "01a276f4-db2b-75e6-b237-884972e37f70"
+}

@@ -1,0 +1,54 @@
+{
+  "os":  "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "python":  "CPython 3.14.10",
+  "startedAt":  "2026-12-15T18:48:21.640754Z",
+  "args":  [
+    "-p",
+    "/home/alex/nuimages",
+    "-chk",
+    "exports/run/202612-1500-4807/custom_owlv2-base-patch16_backbone-owlv2heads-202612-1500-4807-epoch=11.ckpt",
+    "-b",
+    "20",
+    "-w",
+    "3"
+  ],
+  "program":  "/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/src/ovrhdet/run_test.py",
+  "codePath":  "src/ovrhdet/run_test.py",
+  "codePathLocal":  "run_test.py",
+  "git":  {
+    "remote":  "https://github.com/AlexMio/11920596_Open-Vocabulary-Road-Hazard-Detection.git",
+    "commit":  "cd41f7ee0a42d4fc220a4dbcf3cc06e589e38c7e"
+  },
+  "email":  "e11920596@student.tuwien.ac.at",
+  "root":  "/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/src/ovrhdet/exports/run/20261215-194820",
+  "host":  "cachyos-x8664",
+  "executable":  "/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/.venv/bin/python",
+  "cpu_count":  6,
+  "cpu_count_logical":  6,
+  "gpu":  "NVIDIA GeForce RTX 2070",
+  "gpu_count":  1,
+  "disk":  {
+    "/":  {
+      "total":  "1996101832704",
+      "used":  "148513431552"
+    }
+  },
+  "memory":  {
+    "total":  "33574588416"
+  },
+  "cpu":  {
+    "model":  "Intel(R) Core(TM) i5-8600K CPU @ 3.60GHz"
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "NVIDIA GeForce RTX 2070",
+      "memoryTotal":  "8589934592",
+      "cudaCores":  2304,
+      "architecture":  "Turing",
+      "uuid":  "GPU-bdd61bec-1a9f-fd1d-2545-4f10593891b6",
+      "pciBusId":  "00000000:01:00.0"
+    }
+  ],
+  "cudaVersion":  "13.5",
+  "writerId":  "01a27b08-c38e-720a-ac8e-0191eb4a0301"
+}

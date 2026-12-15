@@ -1,0 +1,20 @@
+{"time":"2026-12-15T00:48:07.875551277+01:00","level":"INFO","msg":"main: starting server","port-filename":"/tmp/tmpwy2f96ps/port-6874.txt","pid":6874,"detached":false,"idle-timeout":600000000000,"log-level":0,"disable-analytics":false,"shutdown-on-parent-exit":false,"enable-dcgm-profiling":false}
+{"time":"2026-12-15T00:48:07.875754544+01:00","level":"INFO","msg":"server: will exit if parent process dies","ppid":6874}
+{"time":"2026-12-15T00:48:07.875756234+01:00","level":"INFO","msg":"server: accepting connections","addr":{"Name":"/tmp/wandb-6874-7118-414974945/socket","Net":"unix"}}
+{"time":"2026-12-15T00:48:07.879435451+01:00","level":"INFO","msg":"connection: ManageConnectionData: new connection created","id":"1(@)"}
+{"time":"2026-12-15T00:48:08.10704062+01:00","level":"INFO","msg":"handleInformInit: received","streamId":"vqxwzgmm","id":"1(@)"}
+{"time":"2026-12-15T00:48:08.107584993+01:00","level":"INFO","msg":"handleInformInit: stream started","streamId":"vqxwzgmm","id":"1(@)"}
+{"time":"2026-12-15T06:52:12.897047972+01:00","level":"ERROR","msg":"analytics: failed to send telemetry to backend proxy","error":"failed to upload metrics: Post \"https://api.forge.coreweave.com/sdk/otel/v1/metrics\": reader collect and export timeout"}
+{"time":"2026-12-15T06:57:12.883394207+01:00","level":"ERROR","msg":"analytics: failed to send telemetry to backend proxy","error":"failed to upload metrics: Post \"https://api.forge.coreweave.com/sdk/otel/v1/metrics\": reader collect and export timeout"}
+{"time":"2026-12-15T09:43:07.91449859+01:00","level":"ERROR","msg":"analytics: failed to send telemetry to backend proxy","error":"failed to upload metrics: Post \"https://api.forge.coreweave.com/sdk/otel/v1/metrics\": read tcp 10.0.0.85:55772->34.8.250.101:443: read: connection reset by peer"}
+{"time":"2026-12-15T17:40:12.356066185+01:00","level":"INFO","msg":"handleInformFinish: finish message received","streamId":"vqxwzgmm","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.496164802+01:00","level":"INFO","msg":"handleInformFinish: stream closed","streamId":"vqxwzgmm","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.503218961+01:00","level":"INFO","msg":"handleInformTeardown: server teardown initiated","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.503332141+01:00","level":"INFO","msg":"handleInformTeardown: server shutdown complete","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.503348026+01:00","level":"INFO","msg":"server: is shutting down"}
+{"time":"2026-12-15T17:40:12.503348758+01:00","level":"INFO","msg":"processOutgoingData: finished","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.503360663+01:00","level":"INFO","msg":"connection: closing","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.503467416+01:00","level":"INFO","msg":"connection: closed successfully","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.503553702+01:00","level":"INFO","msg":"server: listener closed","addr":{"Name":"/tmp/wandb-6874-7118-414974945/socket","Net":"unix"}}
+{"time":"2026-12-15T17:40:12.78090479+01:00","level":"INFO","msg":"connection: ManageConnectionData: connection closed","id":"1(@)"}
+{"time":"2026-12-15T17:40:12.780988062+01:00","level":"INFO","msg":"server: all connections closed"}

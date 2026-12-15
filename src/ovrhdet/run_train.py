@@ -107,7 +107,7 @@ if __name__ == "__main__":
         persistent_workers=False,
     )
 
-    experiment_name = datetime.now().strftime('%Y%m-%d%H-%M%S')
+    experiment_name = datetime.now().strftime('%Y%m%d-%H%M%S')
 
     experiment_dir = HERE / "exports" / "run" / experiment_name
 

@@ -1,0 +1,16 @@
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/.venv/lib/python3.14/site-packages/lightning/pytorch/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+[2K/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/src/ovrhdet/models/custom_owlv2/modeling_owlv2.py:576: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  attention_mask = create_causal_mask(
+[2K/home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/.venv/lib/python3.14/site-packages/torchmetrics/utilities/prints.py:43: UserWarning: Encountered more than 100 detections in a single image. This means that certain detections with the lowest scores will be ignored, that may have
+an undesirable impact on performance. Please consider adjusting the `max_detection_threshold` to suit your use case. To disable this warning, set attribute class `warn_on_many_detections=False`, after initializing the metric.
+  warnings.warn(*args, **kwargs)
+[2K┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┓━[0m 823/823 [2m0:20:11 • 0:00:00[0m [2;4m0.65it/s[0m  0.63it/s[0m   0.63it/s[0m   
+┃[1m [0m[1m       Test metric       [0m[1m [0m┃[1m [0m[1m      DataLoader 0       [0m[1m [0m┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│[36m [0m[36m        test/loss        [0m[36m [0m│[35m [0m[35m   0.5488516092300415    [0m[35m [0m│
+│[36m [0m[36m        test/map         [0m[36m [0m│[35m [0m[35m   0.1764366179704666    [0m[35m [0m│
+│[36m [0m[36m       test/map_50       [0m[36m [0m│[35m [0m[35m   0.33307749032974243   [0m[35m [0m│
+└───────────────────────────┴───────────────────────────┘
+[2KTesting [38;5;56m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m 823/823 [2m0:20:11 • 0:00:00[0m [2;4m0.65it/s[0m
+[?25h

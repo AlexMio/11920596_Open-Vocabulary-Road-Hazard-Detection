@@ -1,13 +1,14 @@
 from ovrhdet.models.custom_owlv2.lightning_owlv2 import LitCustomOWLv2Wrapper
 from ovrhdet.models.custom_owlv2.frozen_backbone_with_owlv2_heads import (
-    # FrozenBackboneWithOwlv2Heads,
     FrozenBackboneWithOwlv2HeadsConfig,
 )
 from ovrhdet.utils.nuimages_dataset import get_test_dataset
 
+import torch
 from torch.utils.data import DataLoader
 import lightning as L
 from lightning.pytorch.loggers import WandbLogger
+from lightning.pytorch.plugins.precision import MixedPrecision
 import wandb
 
 from argparse import ArgumentParser
@@ -50,7 +51,7 @@ if __name__ == "__main__":
         default=20,
     )
     parser.add_argument(
-        "-n",
+        "-w",
         "--num_workers",
         type=int,
         help="Number of workers used in dataloading",
@@ -84,14 +85,21 @@ if __name__ == "__main__":
         cfg = model.config
         print(f"Loaded model from {args.checkpoint_path}")
 
-    experiment_name = datetime.now().strftime('%Y%m-%d%H-%M%S')
+    experiment_name = datetime.now().strftime('%Y%m%d-%H%M%S')
+    experiment_dir = HERE / "exports" / "run" / experiment_name
 
     wandb_logger = WandbLogger(
         project="OpenVocabularyRoadHazardDetection",
         name=f"{cfg.backbone_name}-owlv2heads-{experiment_name}-test",
+        save_dir=experiment_dir,
     )
 
     test_ds = get_test_dataset(args.ds_path)
+
+    precision_plugin = MixedPrecision(
+        precision="16-mixed",
+        device="cuda" if torch.cuda.is_available() else "cpu",
+    )
 
     test_dl = DataLoader(
         test_ds,
@@ -106,6 +114,7 @@ if __name__ == "__main__":
         logger=wandb_logger,
         profiler=args.profiler,
         fast_dev_run=args.fast_dev_run,
+        plugins=[precision_plugin],
     )
 
     try:

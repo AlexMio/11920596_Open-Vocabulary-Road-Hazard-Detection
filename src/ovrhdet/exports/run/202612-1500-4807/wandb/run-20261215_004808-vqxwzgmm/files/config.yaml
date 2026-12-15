@@ -1,0 +1,187 @@
+_wandb:
+    value:
+        cli_version: 0.31.3
+        e:
+            01a276f4-db2b-75e6-b237-884972e37f70:
+                args:
+                    - -p
+                    - /home/alex/nuimages
+                    - -b
+                    - "20"
+                    - -w
+                    - "3"
+                codePath: src/ovrhdet/run_train.py
+                codePathLocal: run_train.py
+                cpu:
+                    model: Intel(R) Core(TM) i5-8600K CPU @ 3.60GHz
+                cpu_count: 6
+                cpu_count_logical: 6
+                cudaVersion: "13.5"
+                disk:
+                    /:
+                        total: "1996101832704"
+                        used: "145493733376"
+                email: e11920596@student.tuwien.ac.at
+                executable: /home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/.venv/bin/python
+                git:
+                    commit: 001a69d184183609480afe65cd46b28cb952ad6b
+                    remote: https://github.com/AlexMio/11920596_Open-Vocabulary-Road-Hazard-Detection.git
+                gpu: NVIDIA GeForce RTX 2070
+                gpu_count: 1
+                gpu_nvidia:
+                    - architecture: Turing
+                      cudaCores: 2304
+                      memoryTotal: "8589934592"
+                      name: NVIDIA GeForce RTX 2070
+                      pciBusId: "00000000:01:00.0"
+                      uuid: GPU-bdd61bec-1a9f-fd1d-2545-4f10593891b6
+                host: cachyos-x8664
+                memory:
+                    total: "33574588416"
+                os: Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44
+                program: /home/alex/PycharmProjects/11920596_Open-Vocabulary-Road-Hazard-Detection/src/ovrhdet/run_train.py
+                python: CPython 3.14.10
+                root: .
+                startedAt: "2026-12-14T23:48:08.103883Z"
+                writerId: 01a276f4-db2b-75e6-b237-884972e37f70
+        m:
+            - "1": trainer/global_step
+              "6":
+                - 3
+              "7": []
+            - "2": '*'
+              "5": 1
+              "6":
+                - 1
+              "7": []
+        python_version: 3.14.10
+        t:
+            "1":
+                - 1
+                - 5
+                - 11
+                - 41
+                - 49
+                - 53
+                - 106
+            "2":
+                - 1
+                - 5
+                - 11
+                - 41
+                - 49
+                - 53
+                - 106
+            "3":
+                - 2
+                - 7
+                - 13
+                - 66
+            "4": 3.14.10
+            "5": 0.31.3
+            "6": 5.27.0
+            "8":
+                - 17
+            "12": 0.31.3
+            "13": linux-x86_64
+hparams_dict:
+    value:
+        _name_or_path: ""
+        architectures:
+            - FrozenBackboneWithOwlv2Heads
+        backbone_hidden_size: 768
+        backbone_name: custom_owlv2-base-patch16_backbone
+        chunk_size_feed_forward: 0
+        class_cost_coeff: 1
+        class_loss_coeff: 1
+        dtype: float32
+        focal_alpha: 0.3
+        focal_gamma: 2
+        giou_cost_coeff: 1
+        giou_loss_coeff: 1
+        has_cls_token: true
+        id2label:
+            "0": LABEL_0
+            "1": LABEL_1
+        is_encoder_decoder: false
+        l1_cost_coeff: 1
+        l1_loss_coeff: 1
+        label2id:
+            LABEL_0: 0
+            LABEL_1: 1
+        lr: 5e-05
+        model_type: frozen_backbone_with_owlv2
+        output_attentions: false
+        output_hidden_states: false
+        owl_name: custom_owlv2-base-patch16_base
+        owlv2_config:
+            initializer_factor: 1
+            logit_scale_init_value: 2.6592
+            model_type: custom_owlv2
+            projection_dim: 512
+            text_config:
+                _name_or_path: ""
+                architectures: null
+                attention_dropout: 0
+                bos_token_id: 49406
+                chunk_size_feed_forward: 0
+                dtype: null
+                eos_token_id: 49407
+                hidden_act: quick_gelu
+                hidden_size: 512
+                id2label:
+                    "0": LABEL_0
+                    "1": LABEL_1
+                initializer_factor: 1
+                initializer_range: 0.02
+                intermediate_size: 2048
+                is_encoder_decoder: false
+                label2id:
+                    LABEL_0: 0
+                    LABEL_1: 1
+                layer_norm_eps: 1e-05
+                max_position_embeddings: 16
+                model_type: custom_owlv2_text_model
+                num_attention_heads: 8
+                num_hidden_layers: 12
+                output_attentions: false
+                output_hidden_states: false
+                pad_token_id: 0
+                problem_type: null
+                return_dict: true
+                vocab_size: 49408
+            vision_config:
+                _name_or_path: ""
+                architectures: null
+                attention_dropout: 0
+                chunk_size_feed_forward: 0
+                dtype: null
+                hidden_act: quick_gelu
+                hidden_size: 768
+                id2label:
+                    "0": LABEL_0
+                    "1": LABEL_1
+                image_size: 768
+                initializer_factor: 1
+                initializer_range: 0.02
+                intermediate_size: 3072
+                is_encoder_decoder: false
+                label2id:
+                    LABEL_0: 0
+                    LABEL_1: 1
+                layer_norm_eps: 1e-05
+                model_type: custom_owlv2_vision_model
+                num_attention_heads: 12
+                num_channels: 3
+                num_hidden_layers: 12
+                output_attentions: false
+                output_hidden_states: false
+                patch_size: 16
+                problem_type: null
+                return_dict: true
+        problem_type: null
+        return_dict: true
+        transformers_version: 5.27.0
+        weight_decay: 0.01
+log_every_n_steps:
+    value: 20
