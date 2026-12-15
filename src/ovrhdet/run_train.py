@@ -72,7 +72,7 @@ if __name__ == "__main__":
         "--max_epochs",
         type=int,
         help="The maximum number of epochs to train",
-        default=10,
+        default=None,
     )
 
     parser.add_argument(

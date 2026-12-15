@@ -34,17 +34,18 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
                 else:
                     parameter.requires_grad_(False)
 
-        self.train_metrics = torchmetrics.MetricCollection(
+        self.val_metrics = torchmetrics.MetricCollection(
             {
                 "mAP": torchmetrics.detection.MeanAveragePrecision(
-                    box_format="cxcywh", iou_type="bbox",
+                    box_format="cxcywh",
+                    iou_type="bbox",
+                    backend="faster_coco_eval",
+                    sync_on_compute=False,
                 ),
             },
-            prefix="train_",
+            prefix="val_",
         )
-
-        self.val_metrics = self.train_metrics.clone(prefix="val_")
-        self.test_metrics = self.train_metrics.clone(prefix="test_")
+        self.test_metrics = self.val_metrics.clone(prefix="test_")
 
     def training_step(self, batch, batch_idx):
         inp, target = batch
@@ -52,13 +53,6 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
 
         out = self.model(**inp)
         loss = self.model.loss_fcn(out, target)
-
-        map_pred, map_target = process_multi_label_for_map(
-            out,
-            target,
-            threshold=0.2,
-        )
-        self.train_metrics.update(map_pred, map_target)
 
         self.log(
             "train/loss",
@@ -69,16 +63,6 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             prog_bar=True,
         )
         return loss
-
-    def on_train_epoch_end(self) -> None:
-        epoch_eval = self.train_metrics.compute()
-        self.log_dict(
-            {
-                "train/map": epoch_eval["train_map"],
-                "train/map_50": epoch_eval["train_map_50"],
-            }
-        )
-        self.train_metrics.reset()
 
     def validation_step(self, batch, batch_idx):
         inp, target = batch
@@ -92,6 +76,16 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             target,
             threshold=0.2,
         )
+
+        map_pred = [
+            {k: v.detach().cpu() for k, v in pred.items()}
+            for pred in map_pred
+        ]
+        map_target = [
+            {k: v.detach().cpu() for k, v in tgt.items()}
+            for tgt in map_target
+        ]
+
         self.val_metrics.update(map_pred, map_target)
 
         self.log(
@@ -124,6 +118,16 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
             target,
             threshold=0.2,
         )
+
+        map_pred = [
+            {k: v.detach().cpu() for k, v in pred.items()}
+            for pred in map_pred
+        ]
+        map_target = [
+            {k: v.detach().cpu() for k, v in tgt.items()}
+            for tgt in map_target
+        ]
+
         self.test_metrics.update(map_pred, map_target)
 
         self.log(
@@ -171,4 +175,4 @@ class LitCustomOWLv2Wrapper(L.LightningModule):
 
             stats["grad_norm/total_sq_norm"] = total_sq_norm**0.5
 
-        self.log_dict(stats, on_step=True, on_epoch=True)
+        self.log_dict(stats, on_step=True, on_epoch=False)

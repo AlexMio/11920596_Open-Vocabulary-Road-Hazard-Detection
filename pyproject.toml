@@ -22,6 +22,7 @@ dependencies = [
     "tensorboard>=2.22.0",
     "filelock>=4.2.9",
     "wandb>=0.31.3",
+    "faster-coco-eval>=1.8.1",
 ]
 
 [tool.uv.sources]
